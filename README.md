@@ -6,6 +6,12 @@
 
 <p align="center"><em>把一些想法，留在时间里。</em></p>
 
+<p align="center">
+  <a href="https://vectordai2000.github.io/essays/"><strong>在线阅读 →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/vectordai2000/essays">GitHub 仓库</a>
+</p>
+
 <p align="center">一个纸页与朱印风格的个人随笔博客。<br />不追热点，不为流量写作，只安静地记录一些关于生活、阅读与思考的片段。</p>
 
 ---
@@ -143,7 +149,7 @@ draft: false
 3. 在浏览器打开新仓库：**Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
 4. 打开 **Actions** 标签页，确认 `Deploy to GitHub Pages` 运行成功。如果第一次运行在 `Configure Pages` 一步失败（因为当时还没启用 Pages），启用 Pages 后点击 **Re-run all jobs** 即可。
 
-成功后地址是：
+部署完成后地址是（当前已上线）：
 
 ```text
 https://vectordai2000.github.io/essays/
@@ -177,7 +183,7 @@ git push -u origin main
 | --- | --- |
 | Actions 在 `Configure Pages` 报错，提示没有启用 Pages | 到仓库 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**，然后到 Actions 里 **Re-run all jobs**。免费账户需要公开仓库才能使用 Pages。 |
 | 推送后 Actions 没有运行 | 确认推送到的是 `main` 或 `master` 分支；到 **Actions** 确认工作流没有被禁用；GitHub Pages 的来源应为 **GitHub Actions**。 |
-| 草稿在线上看不到 | 检查 Frontmatter 里是否仍是 `draft: true`，或 `date` 是否写成了未来日期导致排序不符合预期（目前不会隐藏未来日期的文章）。 |
+| 草稿在线上看不到 | 检查 Frontmatter 里是否仍是 `draft: true`。草稿只会在本地 `npm run dev` 出现，生产构建不会生成页面。 |
 | 子路径部署后样式或链接失效 | 不要在本地手动设置错误的 `BASE_PATH`。仓库没有自定义域名时，不需要配置任何变量，工作流会自动识别。 |
 | 标签链接 404 | 标签里避免使用 `/`、`?`、`#` 等会改变 URL 结构的字符。用中文标签是可以的，浏览器会自动编码。 |
 | 图片不显示 | 把图片放进 `public/images/`，Markdown 中使用 `/images/文件名`；确认大小写完全一致。 |
