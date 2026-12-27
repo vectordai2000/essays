@@ -13,6 +13,16 @@ export const siteConfig = {
   since: 2026,
   github: 'https://github.com/vectordai2000',
   footerNote: '一本公开的私人手记，记录关于生活、阅读与思考的片段。不追热点，安静写作。',
+  /**
+   * 「联系」页通过 Web3Forms 把来信送到邮箱。
+   * access_key 是公开的表单标识（不是密码），与技术博客共用，信件会寄到同一个邮箱。
+   * 更换收件邮箱请在 Web3Forms 后台修改，不需要改这里的代码。
+   */
+  contact: {
+    accessKey: '0d7a23dc-1399-47d8-9181-6d9610b4c271',
+    subject: '【个人随笔】读者来信',
+    fromName: '代子风 · 个人随笔',
+  },
   hero: {
     eyebrow: '个人随笔 · 自留地',
     titleLines: ['把一些想法，', '留在'],

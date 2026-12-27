@@ -27,6 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/', lastmod: latestISO },
     { path: '/archive/', lastmod: latestISO },
     { path: '/about/' },
+    { path: '/contact/' },
     ...essays.map((essay) => ({
       path: `/essays/${getSlug(essay)}/`,
       lastmod: formatISODate(essay.data.updated ?? essay.data.date),

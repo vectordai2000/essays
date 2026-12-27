@@ -103,6 +103,9 @@ const updatedDateTime = essay.data.updated ? new Date(essay.data.updated).toISOS
           <div class="article-end-tags">
             {essay.data.tags.map((tag) => <a class="tag-pill" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>#{tag}</a>)}
           </div>
+          <p class="article-contact">
+            读到这里，若有话想说，欢迎<a href={withBase('/contact/')}>给我写封信</a>。
+          </p>
         </footer>
       </div>
 
@@ -331,6 +334,28 @@ const updatedDateTime = essay.data.updated ? new Date(essay.data.updated).toISOS
     gap: 0.4rem;
   }
 
+  .article-contact {
+    margin: -0.25rem 0 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    letter-spacing: 0.025em;
+    line-height: 1.95;
+    text-align: center;
+  }
+
+  .article-contact a {
+    color: var(--accent-deep);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+    transition: color 0.25s ease;
+  }
+
+  .article-contact a:hover {
+    color: var(--accent);
+  }
+
   .article-toc {
     position: sticky;
     top: 2.2rem;
@@ -503,6 +528,10 @@ const updatedDateTime = essay.data.updated ? new Date(essay.data.updated).toISOS
 
     .article-end {
       margin-top: 3rem;
+    }
+
+    .article-contact {
+      font-size: 0.85rem;
     }
 
     .article-nav {

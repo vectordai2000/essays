@@ -2,7 +2,7 @@
 import { siteConfig } from '../config';
 import { withBase } from '../lib/site';
 
-export type NavKey = 'home' | 'archive' | 'about' | 'essay' | 'tag' | 'none';
+export type NavKey = 'home' | 'archive' | 'about' | 'contact' | 'essay' | 'tag' | 'none';
 
 interface Props {
   active?: NavKey;
@@ -12,6 +12,7 @@ const { active = 'none' } = Astro.props;
 const isHome = active === 'home' || active === 'essay';
 const isArchive = active === 'archive' || active === 'tag';
 const isAbout = active === 'about';
+const isContact = active === 'contact';
 ---
 
 <header class="site-header">
@@ -46,6 +47,13 @@ const isAbout = active === 'about';
         aria-current={isAbout ? 'page' : undefined}
       >
         <span class="nav-no" aria-hidden="true">03</span>关于
+      </a>
+      <a
+        class:list={['nav-link', { 'is-active': isContact }]}
+        href={withBase('/contact/')}
+        aria-current={isContact ? 'page' : undefined}
+      >
+        <span class="nav-no" aria-hidden="true">04</span>联系
       </a>
     </nav>
 
