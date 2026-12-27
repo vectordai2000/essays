@@ -104,7 +104,7 @@ const updatedDateTime = essay.data.updated ? new Date(essay.data.updated).toISOS
             {essay.data.tags.map((tag) => <a class="tag-pill" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>#{tag}</a>)}
           </div>
           <p class="article-contact">
-            读到这里，若有话想说，欢迎<a href={withBase('/contact/')}>给我写封信</a>。
+            读到这里，若有话想说，欢迎<a href={withBase('/contact/')}>给我写封信</a>；或者翻翻<a href={withBase('/listening/')}>听觉手记</a>，看看我写字时在听的歌。
           </p>
         </footer>
       </div>

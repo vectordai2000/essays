@@ -175,9 +175,14 @@ const heroSlug = heroEssay ? getSlug(heroEssay) : '';
           <>{line}{index < siteConfig.homeAbout.headingLines.length - 1 && <br />}</>
         ))}
       </h2>
-      <a class="text-link" href={withBase('/about/')}>
-        读读关于这里 <span aria-hidden="true">→</span>
-      </a>
+      <div class="teaser-links">
+        <a class="text-link" href={withBase('/about/')}>
+          读读关于这里 <span aria-hidden="true">→</span>
+        </a>
+        <a class="text-link" href={withBase('/listening/')}>
+          看看写字时在听的歌 <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
     <div class="teaser-body">
       {siteConfig.homeAbout.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
@@ -784,6 +789,13 @@ const heroSlug = heroEssay ? getSlug(heroEssay) : '';
     font-weight: 700;
     letter-spacing: 0.045em;
     line-height: 1.58;
+  }
+
+  .teaser-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.6rem;
   }
 
   .teaser-body {
