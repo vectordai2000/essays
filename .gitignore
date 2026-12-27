@@ -21,3 +21,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# 草稿区：只保留说明与模板，实际草稿留在本地、不推送到公开仓库
+drafts/*
+!drafts/README.md
+!drafts/_模板.md

@@ -38,7 +38,7 @@
 - **听觉手记与伴读音乐**：独立的 `/listening/` 歌单页，六首来自私人曲库的慢歌已经转成网页音频，可以边听边在站内切换文章，音乐不会中断。播放器在右下角，不自动播放、点击才出声；支持播放 / 暂停、上一首 / 下一首、进度、音量与歌单。首页、文章结尾和页脚都有入口。
 - **RSS 全文输出**：`/rss.xml`，订阅者无需打开网站也能读到完整文章。
 - **完整的站点配套**：站点地图 `sitemap.xml`、`robots.txt`、Open Graph 分享卡片、favicon、主屏幕图标、Web App Manifest、自定义 404 页。
-- **写作友好**：新增文章只需一个 Markdown 文件；`draft: true` 的草稿只在本地预览中出现，不会带上线。
+- **草稿区与发布流程**：先在本地 `drafts/` 里写草稿，确认后再发布到 `content/essays/`；草稿不会进入网站构建，也不会被推送到公开仓库。可以让我代为整理和推送，也可以自己运行 `npm run publish-draft`。
 - **部署省心**：自动识别 GitHub Pages 的仓库子路径，自动修正站内链接、资源路径、RSS 与站点地图。
 - **无障碍与响应式**：通过 axe 的 WCAG 2A / 2AA 自动检查；在 320px–1440px 宽度下无横向溢出；尊重系统的“减少动态效果”设置。
 
@@ -61,22 +61,56 @@ npm run check     # Astro 类型检查与内容 schema 检查
 
 ## 开始写作
 
-### 新建一篇随笔
+### 草稿区：先写，再发布
+
+草稿单独放在项目根目录的 `drafts/` 里。`drafts/` 下的实际草稿**不会进入网站构建，也不会被提交到公开的 GitHub 仓库**；只有你确认发布之后，它才会进入 `content/essays/` 并出现在博客上。
 
 ```bash
-npm run new -- "散步时想到的事" "on-walking"
+npm run draft -- "散步时想到的事" "on-walking"
 ```
 
-第一个参数是标题，第二个参数是文章地址使用的英文 slug（建议小写字母、数字和连字符）。slug 也可以省略，默认会生成 `essay-日期`。
+`npm run new` 效果相同。第一个参数是标题，第二个参数是以后文章地址使用的英文 slug（小写字母、数字和连字符）；slug 可以省略，默认生成 `draft-日期`。
 
-命令会在 `content/essays/` 下创建一篇带 `draft: true` 的草稿。写完后：
+命令会在 `drafts/` 下创建一篇草稿，格式如下：
 
-1. 补全 `description` 与 `tags`；
-2. 运行 `npm run dev` 在本地预览草稿；
-3. 把 `draft: true` 改成 `draft: false`；
-4. 提交并推送到 GitHub。
+```markdown
+---
+title: "散步时想到的事"
+slug: "on-walking"
+description: "一句话摘要（发布前补全）"
+date: 2026-12-27
+tags: ["生活", "思考"]
+status: draft
+# quote: "可选的摘句，置顶时显示在首页。"
+# featured: false
+---
 
-也可以不用命令，直接在 `content/essays/` 里新建一个 `.md` 文件，照下面填好开头：
+正文第一段。文章第一段会自动做首字下沉。
+
+## 第一个小标题
+
+正文……
+```
+
+草稿可以写得很随意，字段不全也没关系。写完之后对我说：
+
+> 发布 `drafts/on-walking.md`
+
+我会读一遍草稿，帮你补全标题、摘要、日期和标签，整理正文格式，移入正式文章目录，检查构建，然后提交并推送到博客。
+
+也可以自己运行：
+
+```bash
+npm run publish-draft -- drafts/on-walking.md
+```
+
+这个命令只做本地的“入库”：校验 Frontmatter、去掉 `slug` 与 `status`、写入 `draft: false`、把文件移到 `content/essays/`。它**不会自动提交或推送**；入库后请先运行 `npm run check` 和 `npm run build`，再提交并推送。
+
+> `drafts/README.md` 和 `drafts/_模板.md` 会被版本管理；其余 `drafts/` 下的实际草稿只保存在本机。草稿里的图片可以先放 `drafts/assets/`，发布时再一起处理。
+
+### 正式文章的 Frontmatter
+
+发布后的正式文章在 `content/essays/`，开头格式如下（`publish-draft` 会自动整理）：
 
 ```markdown
 ---
@@ -96,8 +130,6 @@ draft: false
 正文……
 ```
 
-### Frontmatter 字段
-
 | 字段 | 必填 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `title` | 是 | — | 文章标题 |
@@ -106,7 +138,7 @@ draft: false
 | `tags` | 否 | `[]` | 主题标签，如 `["写作", "思考"]`；请勿包含 `/` |
 | `quote` | 否 | — | 一句话摘句；文章被置顶时会显示在首页右侧 |
 | `featured` | 否 | `false` | 设为 `true` 会在首页“从这里开始”中置顶；没有时为最新一篇 |
-| `draft` | 否 | `false` | `true` 时只在 `npm run dev` 中出现，生产构建不会生成该页面 |
+| `draft` | 否 | `false` | 兼容字段；`publish-draft` 会写入 `false`，正式文章一般无需手动设置 |
 | `updated` | 否 | — | 修订日期，格式 `YYYY-MM-DD`；填写后文章页与元信息会显示 |
 
 几个约定：
@@ -213,7 +245,7 @@ git push -u origin main
 | --- | --- |
 | Actions 在 `Configure Pages` 报错，提示没有启用 Pages | 到仓库 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**，然后到 Actions 里 **Re-run all jobs**。免费账户需要公开仓库才能使用 Pages。 |
 | 推送后 Actions 没有运行 | 确认推送到的是 `main` 或 `master` 分支；到 **Actions** 确认工作流没有被禁用；GitHub Pages 的来源应为 **GitHub Actions**。 |
-| 草稿在线上看不到 | 检查 Frontmatter 里是否仍是 `draft: true`。草稿只会在本地 `npm run dev` 出现，生产构建不会生成页面。 |
+| 草稿没有出现在线上 | `drafts/` 里的草稿本来就不会上线。确认要发布时告诉我，或运行 `npm run publish-draft -- drafts/文件名.md`；如果文章已移到 `content/essays/` 仍看不到，再检查 Frontmatter 中是否还有 `draft: true`。 |
 | 子路径部署后样式或链接失效 | 不要在本地手动设置错误的 `BASE_PATH`。仓库没有自定义域名时，不需要配置任何变量，工作流会自动识别。 |
 | 标签链接 404 | 标签里避免使用 `/`、`?`、`#` 等会改变 URL 结构的字符。用中文标签是可以的，浏览器会自动编码。 |
 | 图片不显示 | 把图片放进 `public/images/`，Markdown 中使用 `/images/文件名`；确认大小写完全一致。 |
@@ -251,6 +283,9 @@ npm run preview
 
 ```text
 .
+├─ drafts/                     # 本地草稿区（实际草稿不进入 Git）
+│  ├─ README.md               # 草稿区使用说明
+│  └─ _模板.md                # 草稿模板
 ├─ content/
 │  ├─ essays/                 # 随笔：一篇一个 Markdown 文件
 │  └─ pages/about.md          # 关于页
@@ -258,7 +293,8 @@ npm run preview
 ├─ public/                    # favicon、OG 图、apple-touch-icon、.nojekyll
 │  └─ music/                  # 六首 128 kbps MP3（约 25 MB）
 ├─ scripts/
-│  ├─ new-post.mjs            # npm run new
+│  ├─ new-draft.mjs           # npm run draft / new
+│  ├─ publish-draft.mjs       # npm run publish-draft
 │  └─ generate-images.mjs     # npm run images
 ├─ src/
 │  ├─ components/             # 页眉、页脚、文章列表行、伴读音乐播放器
