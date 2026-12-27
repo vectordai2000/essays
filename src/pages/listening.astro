@@ -28,7 +28,7 @@ const platforms = [
 
       <div class="listening-header-foot reveal" style="--order: 2">
         <p class="listening-lede">
-          这里是一份很私人的歌单。它们大多很慢，带着一点旧时光的味道，适合在夜里读一篇长文，或者只是坐着。这里不存放音频，也不嵌入播放器，只留下歌名和一点听歌手记；想听时，去你常用的音乐软件里搜一搜就好。
+          这里是一份很私人的歌单。它们大多很慢，带着一点旧时光的味道，适合在夜里读一篇长文，或者只是坐着。点开右下角的唱片，就可以一边听，一边在站内随意翻看；它不会自动响起，也可以随时收起，把安静还给阅读。
         </p>
         <div class="listening-stats" aria-label="歌单说明">
           <div>
@@ -36,8 +36,8 @@ const platforms = [
             <span>首歌</span>
           </div>
           <div>
-            <strong>00</strong>
-            <span>音频文件</span>
+            <strong>{String(listeningTracks.length).padStart(2, '0')}</strong>
+            <span>首在线可听</span>
           </div>
         </div>
       </div>
@@ -66,7 +66,18 @@ const platforms = [
                   </div>
                   <p class="track-note">{track.note}</p>
                   <div class="track-links">
-                    <span class="track-links-label">去听</span>
+                    <button class="track-play-btn" type="button" data-page-track={index} aria-pressed="false">
+                      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8.2 5.3a1 1 0 0 1 1.52-.85l9.1 6.7a1 1 0 0 1 0 1.7l-9.1 6.7a1 1 0 0 1-1.52-.85V5.3Z"></path>
+                      </svg>
+                      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="7" y="5" width="3.4" height="14" rx="1"></rect>
+                        <rect x="13.6" y="5" width="3.4" height="14" rx="1"></rect>
+                      </svg>
+                      <span data-track-label>播放这首</span>
+                      <span class="sr-only">《{track.title}》</span>
+                    </button>
+                    <span class="track-links-label">或去</span>
                     {platforms.map((platform) => (
                       <a href={platform.url(query)} target="_blank" rel="noopener noreferrer">
                         {platform.label}
@@ -85,7 +96,7 @@ const platforms = [
       </ol>
 
       <p class="playlist-footnote">
-        歌单不分先后，只是按着心情排好了顺序。这里不提供音频下载，也不嵌入播放器；想听时，去常用的音乐软件里搜索「歌手 + 歌名」就好。
+        歌单不分先后，只是按着心情排好了顺序。右下角的播放器默认安静，点击后才会出声；点开之后可以随意翻页，音乐不会中断。
       </p>
     </section>
 
@@ -99,6 +110,64 @@ const platforms = [
     </section>
   </section>
 </BaseLayout>
+
+<script>
+  type ListeningMusicState = { index: number; playing: boolean; active: boolean };
+  type ListeningMusicWindow = Window & {
+    __essayMusic?: {
+      playTrack: (index: number) => void;
+      toggle: () => void;
+      getState: () => ListeningMusicState;
+    };
+  };
+
+  const listeningWindow = window as ListeningMusicWindow;
+
+  const syncTrackButtons = (state?: ListeningMusicState) => {
+    const current = state ?? listeningWindow.__essayMusic?.getState();
+    document.querySelectorAll<HTMLButtonElement>('[data-page-track]').forEach((button) => {
+      const index = Number(button.dataset.pageTrack);
+      const isActive = Boolean(current?.active && current.index === index);
+      const isPlaying = isActive && Boolean(current?.playing);
+      button.classList.toggle('is-active', isActive);
+      button.classList.toggle('is-playing', isPlaying);
+      button.setAttribute('aria-pressed', String(isPlaying));
+      const label = button.querySelector<HTMLElement>('[data-track-label]');
+      if (label) label.textContent = isPlaying ? '暂停播放' : isActive ? '继续播放' : '播放这首';
+    });
+  };
+
+  let listeningUIReady = false;
+
+  const initListeningUI = () => {
+    syncTrackButtons();
+    if (listeningUIReady) return;
+    listeningUIReady = true;
+
+    document.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-page-track]') : null;
+      if (!button) return;
+      const index = Number(button.dataset.pageTrack);
+      if (!Number.isInteger(index)) return;
+      const controller = listeningWindow.__essayMusic;
+      if (!controller) {
+        window.dispatchEvent(new CustomEvent('music:play-track', { detail: { index } }));
+        return;
+      }
+      const state = controller.getState();
+      if (state.index === index) controller.toggle();
+      else controller.playTrack(index);
+    });
+
+    window.addEventListener('music:state', (event) => {
+      syncTrackButtons((event as CustomEvent<ListeningMusicState>).detail);
+    });
+
+    document.addEventListener('astro:page-load', initListeningUI);
+  };
+
+  initListeningUI();
+</script>
 
 <style>
   .listening-page {
@@ -364,6 +433,46 @@ const platforms = [
   .track-links a:hover {
     border-color: var(--accent);
     color: var(--accent-deep);
+  }
+
+  .track-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.72rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .track-play-btn:hover,
+  .track-play-btn.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+  }
+
+  .track-play-btn svg {
+    width: 0.68rem;
+    height: 0.68rem;
+  }
+
+  .track-play-btn .icon-pause {
+    display: none;
+  }
+
+  .track-play-btn.is-playing .icon-play {
+    display: none;
+  }
+
+  .track-play-btn.is-playing .icon-pause {
+    display: block;
   }
 
   .external-arrow {

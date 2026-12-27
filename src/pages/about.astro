@@ -64,14 +64,14 @@ const feedUrl = new URL(withBase('/rss.xml'), siteURL).href;
       </div>
       <div class="subscribe-actions">
         <div>
-          <a class="button" href={withBase('/rss.xml')}>
+          <a class="button" href={withBase('/rss.xml')} data-astro-reload>
             订阅 RSS
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 12h15M13 6l6 6-6 6"></path>
             </svg>
           </a>
         </div>
-        <a class="rss-address" href={withBase('/rss.xml')}>{feedUrl}</a>
+        <a class="rss-address" href={withBase('/rss.xml')} data-astro-reload>{feedUrl}</a>
         <div class="copy-row">
           <button class="copy-button" type="button" data-copy-feed={feedUrl}>复制订阅地址</button>
           <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
@@ -82,28 +82,36 @@ const feedUrl = new URL(withBase('/rss.xml'), siteURL).href;
 </BaseLayout>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-copy-feed]');
-  const status = document.querySelector<HTMLElement>('[data-copy-status]');
-  let timer: number | undefined;
+  const initAboutCopy = () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-copy-feed]');
+    if (!button || button.dataset.ready === 'true') return;
+    button.dataset.ready = 'true';
 
-  button?.addEventListener('click', async () => {
-    const text = button.dataset.copyFeed ?? '';
-    let ok = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
+    const status = document.querySelector<HTMLElement>('[data-copy-status]');
+    let timer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copyFeed ?? '';
+      let ok = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (_) {}
+      if (status) {
+        status.textContent = ok ? '已复制，去粘贴到你的 RSS 阅读器吧。' : '当前浏览器不支持自动复制，请手动复制上方地址。';
+        status.classList.toggle('is-error', !ok);
       }
-    } catch (_) {}
-    if (status) {
-      status.textContent = ok ? '已复制，去粘贴到你的 RSS 阅读器吧。' : '当前浏览器不支持自动复制，请手动复制上方地址。';
-      status.classList.toggle('is-error', !ok);
-    }
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      if (status) status.textContent = '';
-    }, 3500);
-  });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 3500);
+    });
+  };
+
+  initAboutCopy();
+  document.addEventListener('astro:page-load', initAboutCopy);
 </script>
 
 <style>

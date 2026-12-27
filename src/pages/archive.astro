@@ -92,7 +92,7 @@ const totalMinutes = essays.reduce((sum, essay) => sum + getReadingStats(essay).
         <p>文字还在继续，日子也是。</p>
         <div class="outro-links">
           <a class="text-link" href={withBase('/')}>回到首页 <span aria-hidden="true">→</span></a>
-          <a class="text-link" href={withBase('/rss.xml')}>订阅更新 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href={withBase('/rss.xml')} data-astro-reload>订阅更新 <span aria-hidden="true">→</span></a>
         </div>
       </div>
     )

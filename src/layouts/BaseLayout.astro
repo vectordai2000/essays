@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Header, { type NavKey } from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import { siteConfig } from '../config';
 import { withBase } from '../lib/site';
 
@@ -75,6 +77,7 @@ const rssURL = new URL(withBase('/rss.xml'), siteURL).href;
     {ogType === 'article' && <meta property="article:author" content={siteConfig.author} />}
 
     <meta name="theme-color" id="theme-color" content="#f3eee4" />
+    <ClientRouter />
     <script is:inline>
       (() => {
         try {
@@ -102,45 +105,69 @@ const rssURL = new URL(withBase('/rss.xml'), siteURL).href;
       <slot />
     </main>
     <Footer />
+    <MusicPlayer />
 
     <script>
-      const root = document.documentElement;
-      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-      const themeMeta = document.querySelector<HTMLMetaElement>('#theme-color');
-      const colors = { light: '#f3eee4', dark: '#171613' };
+      type ShellWindow = Window & { __essayShellReady?: boolean };
+      const shellWindow = window as ShellWindow;
 
-      const syncTheme = () => {
-        const isDark = root.dataset.theme === 'dark';
-        if (toggle) {
-          const label = isDark ? '切换到浅色模式' : '切换到深色模式';
-          toggle.setAttribute('aria-label', label);
-          toggle.setAttribute('title', label);
-        }
-        themeMeta?.setAttribute('content', isDark ? colors.dark : colors.light);
-      };
+      if (!shellWindow.__essayShellReady) {
+        shellWindow.__essayShellReady = true;
 
-      toggle?.addEventListener('click', () => {
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = next;
-        try {
-          localStorage.setItem('essays-theme', next);
-        } catch (_) {}
-        syncTheme();
-      });
+        const colors = { light: '#f3eee4', dark: '#171613' };
 
-      syncTheme();
+        const syncTheme = () => {
+          const root = document.documentElement;
+          const isDark = root.dataset.theme === 'dark';
+          const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+          if (toggle) {
+            const label = isDark ? '切换到浅色模式' : '切换到深色模式';
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+          }
+          const themeMeta = document.querySelector<HTMLMetaElement>('#theme-color');
+          themeMeta?.setAttribute('content', isDark ? colors.dark : colors.light);
+        };
 
-      const progressBar = document.querySelector<HTMLElement>('[data-reading-progress]');
-      const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
-      if (progressBar && articleBody) {
+        const applyTheme = () => {
+          const root = document.documentElement;
+          try {
+            const saved = localStorage.getItem('essays-theme');
+            if (saved === 'dark' || saved === 'light') {
+              root.dataset.theme = saved;
+            } else if (!root.dataset.theme) {
+              root.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+          } catch (_) {
+            if (!root.dataset.theme) root.dataset.theme = 'light';
+          }
+          syncTheme();
+        };
+
+        // 事件委托让主题按钮在 ClientRouter 换页后依旧有效。
+        document.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-theme-toggle]') : null;
+          if (!target) return;
+          const root = document.documentElement;
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('essays-theme', next);
+          } catch (_) {}
+          syncTheme();
+        });
+
         let ticking = false;
         const updateProgress = () => {
+          ticking = false;
+          const progressBar = document.querySelector<HTMLElement>('[data-reading-progress]');
+          const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
+          if (!progressBar || !articleBody) return;
           const rect = articleBody.getBoundingClientRect();
           const start = window.scrollY + rect.top;
           const total = rect.height - window.innerHeight + 180;
           const progress = total > 0 ? Math.min(1, Math.max(0, (window.scrollY - start + 180) / total)) : 1;
           progressBar.style.transform = `scaleX(${progress})`;
-          ticking = false;
         };
         const requestUpdate = () => {
           if (!ticking) {
@@ -148,9 +175,17 @@ const rssURL = new URL(withBase('/rss.xml'), siteURL).href;
             window.requestAnimationFrame(updateProgress);
           }
         };
+
         window.addEventListener('scroll', requestUpdate, { passive: true });
         window.addEventListener('resize', requestUpdate);
-        updateProgress();
+        document.addEventListener('astro:after-swap', applyTheme);
+        document.addEventListener('astro:page-load', () => {
+          applyTheme();
+          requestUpdate();
+        });
+
+        applyTheme();
+        requestUpdate();
       }
     </script>
   </body>

@@ -188,9 +188,11 @@ const { contact } = siteConfig;
 </BaseLayout>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const initContact = () => {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form || form.dataset.ready === 'true') return;
+    form.dataset.ready = 'true';
 
-  if (form) {
     const status = form.querySelector<HTMLElement>('[data-contact-status]');
     const submit = form.querySelector<HTMLButtonElement>('[data-contact-submit]');
     const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
@@ -284,7 +286,10 @@ const { contact } = siteConfig;
       setBusy(false);
       nameInput?.focus({ preventScroll: true });
     });
-  }
+  };
+
+  initContact();
+  document.addEventListener('astro:page-load', initContact);
 </script>
 
 <style>
