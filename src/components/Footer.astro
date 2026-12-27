@@ -1,0 +1,46 @@
+---
+import { siteConfig } from '../config';
+import { withBase } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <span class="seal" aria-hidden="true">{siteConfig.seal}</span>
+      <div>
+        <p class="footer-title">{siteConfig.title} · {siteConfig.subtitle}</p>
+        <p class="footer-desc">{siteConfig.footerNote}</p>
+      </div>
+    </div>
+
+    <div class="footer-cols">
+      <nav aria-label="页脚导航">
+        <p class="footer-col-title">四处看看</p>
+        <ul class="footer-links">
+          <li><a href={withBase('/')}>近期随笔</a></li>
+          <li><a href={withBase('/archive/')}>全部归档</a></li>
+          <li><a href={withBase('/about/')}>关于这片角落</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="footer-col-title">保持联系</p>
+        <ul class="footer-links">
+          <li><a href={withBase('/rss.xml')}>RSS 订阅</a></li>
+          <li><a href={withBase('/sitemap.xml')}>站点地图</a></li>
+          <li>
+            <a href={siteConfig.github} target="_blank" rel="noopener noreferrer">
+              GitHub <span class="external" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {siteConfig.author} · 文字归自己，想法也是。</p>
+    <p>用 Astro 静态构建 · 托管于 GitHub Pages</p>
+  </div>
+</footer>

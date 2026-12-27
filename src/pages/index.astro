@@ -1,0 +1,1033 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EssayRow from '../components/EssayRow.astro';
+import { siteConfig } from '../config';
+import { withBase } from '../lib/site';
+import {
+  formatDate,
+  formatISODate,
+  getReadingStats,
+  getSlug,
+  getEssays,
+} from '../lib/posts';
+
+const essays = await getEssays();
+const featured = essays.find((essay) => essay.data.featured) ?? essays[0];
+const recent = featured ? essays.filter((essay) => essay.id !== featured.id).slice(0, 4) : [];
+const heroEssay = essays[0];
+const featuredStats = featured ? getReadingStats(featured) : null;
+const featuredSlug = featured ? getSlug(featured) : '';
+const heroSlug = heroEssay ? getSlug(heroEssay) : '';
+---
+
+<BaseLayout active="home">
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal" style="--order: 0">{siteConfig.hero.eyebrow}</p>
+          <h1 class="hero-title reveal" style="--order: 1">
+            {siteConfig.hero.titleLines[0]}<br />
+            {siteConfig.hero.titleLines[1]}<span class="hero-accent"
+              >{siteConfig.hero.accent}<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"
+                ><path d="M4 11.5C35 3.5 73 15 105 8.5c27-5.5 58 3 91-2.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path></svg
+              ></span
+            >{siteConfig.hero.titleEnd}
+          </h1>
+          <p class="hero-lead reveal" style="--order: 2">
+            {siteConfig.hero.leadLines.map((line, index) => (
+              <>{line}{index < siteConfig.hero.leadLines.length - 1 && <br />}</>
+            ))}
+          </p>
+          <div class="hero-actions reveal" style="--order: 3">
+            {
+              heroEssay && (
+                <a class="button" href={withBase(`/essays/${heroSlug}/`)}>
+                  读一篇随笔
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12h15M13 6l6 6-6 6"></path>
+                  </svg>
+                </a>
+              )
+            }
+            <a class="text-link" href={withBase('/about/')}>
+              关于这片角落 <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-art reveal" style="--order: 2" aria-hidden="true">
+          <div class="art-frame">
+            <span class="art-frame-line"></span>
+            <span class="art-sun"></span>
+            <span class="art-glyph">痕</span>
+            <div class="art-note">
+              <span class="note-label">{siteConfig.note.label}</span>
+              <p>{siteConfig.note.lines[0]}<br />{siteConfig.note.lines[1]}</p>
+              <span class="note-date">{siteConfig.note.date}</span>
+              <span class="seal note-seal">{siteConfig.note.seal}</span>
+            </div>
+            <svg class="art-sweep" viewBox="0 0 300 120" fill="none">
+              <path d="M4 82C57 16 151 5 294 44" stroke="currentColor" stroke-width="1"></path>
+              <path d="M42 110C98 62 171 50 274 72" stroke="currentColor" stroke-width="1" opacity="0.55"></path>
+            </svg>
+            <span class="art-vertical">风过无声 · 落笔有痕</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="hero-foot reveal" style="--order: 4">
+        <div class="hero-facts">
+          <span><strong>{String(essays.length).padStart(2, '0')}</strong> 篇随笔</span>
+          {
+            heroEssay && (
+              <span>
+                更新至 <time datetime={formatISODate(heroEssay.data.date)}>{formatDate(heroEssay.data.date)}</time>
+              </span>
+            )
+          }
+          <span>始于 {siteConfig.since}</span>
+        </div>
+        <p class="hero-motto">「慢慢写，慢慢来。」</p>
+      </div>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="featured-section container" aria-labelledby="featured-heading">
+        <div class="section-heading">
+          <p class="eyebrow">卷首</p>
+          <h2 id="featured-heading">从这里开始</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <span class="section-note">Pinned Essay</span>
+        </div>
+
+        <article class="featured-card">
+          <div class="featured-copy">
+            <div class="featured-meta">
+              <time datetime={formatISODate(featured.data.date)}>{formatDate(featured.data.date)}</time>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <span>约 {featuredStats?.minutes ?? 1} 分钟阅读</span>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <span>置顶随笔</span>
+            </div>
+            <h3 class="featured-title">
+              <a href={withBase(`/essays/${featuredSlug}/`)}>{featured.data.title}</a>
+            </h3>
+            <p class="featured-desc">{featured.data.description}</p>
+            <a class="read-link" href={withBase(`/essays/${featuredSlug}/`)}>
+              <span>继续阅读</span>
+              <span class="read-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <aside class="featured-aside">
+            <span class="aside-label">Featured Note · 摘句</span>
+            <blockquote>{featured.data.quote ?? siteConfig.defaultQuote}</blockquote>
+            <div class="aside-tags">
+              {
+                featured.data.tags.map((tag) => (
+                  <a class="tag-pill" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>{tag}</a>
+                ))
+              }
+            </div>
+            <span class="aside-glyph" aria-hidden="true">文</span>
+          </aside>
+        </article>
+      </section>
+    )
+  }
+
+  {
+    recent.length > 0 && (
+      <section class="recent container" aria-labelledby="recent-heading">
+        <div class="section-heading">
+          <p class="eyebrow">近作</p>
+          <h2 id="recent-heading">最近写下</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <a class="section-link" href={withBase('/archive/')}>
+            全部归档 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="essay-list">
+          {recent.map((essay) => (
+            <EssayRow essay={essay} index={essays.indexOf(essay) + 1} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="interlude" aria-label="写在页边">
+    <div class="interlude-inner container">
+      <span class="interlude-label">写在页边</span>
+      <blockquote>{siteConfig.manifesto.lead}<br />{siteConfig.manifesto.rest}</blockquote>
+      <p class="interlude-by">写给时间，也写给自己</p>
+    </div>
+  </section>
+
+  <section class="about-teaser container" aria-labelledby="teaser-heading">
+    <div class="teaser-heading">
+      <p class="eyebrow">这片角落</p>
+      <h2 id="teaser-heading">
+        {siteConfig.homeAbout.headingLines.map((line, index) => (
+          <>{line}{index < siteConfig.homeAbout.headingLines.length - 1 && <br />}</>
+        ))}
+      </h2>
+      <a class="text-link" href={withBase('/about/')}>
+        读读关于这里 <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="teaser-body">
+      {siteConfig.homeAbout.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <div class="teaser-sign">
+        <span class="teaser-sign-line" aria-hidden="true"></span>
+        <span>{siteConfig.author}</span>
+        <span class="teaser-sign-note">写于某个安静的夜晚</span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ----------------------------------------------------------------------
+     Hero
+     ---------------------------------------------------------------------- */
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.14fr) minmax(310px, 0.86fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4.6rem);
+    padding-top: clamp(3.2rem, 6.6vw, 5.7rem);
+    padding-bottom: clamp(2.8rem, 5.5vw, 4.7rem);
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .hero-title {
+    margin: 1.55rem 0 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(3.05rem, 5.5vw, 5.3rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.24;
+  }
+
+  .hero-accent {
+    position: relative;
+    display: inline-block;
+    margin-inline: 0.02em;
+    color: var(--accent);
+  }
+
+  .hero-accent svg {
+    position: absolute;
+    bottom: -0.1em;
+    left: -4%;
+    width: 108%;
+    height: 0.22em;
+    overflow: visible;
+    opacity: 0.82;
+  }
+
+  .hero-lead {
+    max-width: 38rem;
+    margin: clamp(1.5rem, 2.7vw, 2.05rem) 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    letter-spacing: 0.025em;
+    line-height: 2.05;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 1.8rem;
+    margin-top: clamp(1.8rem, 3.4vw, 2.55rem);
+  }
+
+  .hero-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.7rem;
+    letter-spacing: 0.07em;
+    line-height: 1.8;
+  }
+
+  .hero-facts {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.55rem;
+  }
+
+  .hero-facts strong {
+    margin-right: 0.15rem;
+    color: var(--ink);
+    font-family: var(--font-latin);
+    font-size: 1.02rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-facts time {
+    color: var(--muted);
+    font-family: var(--font-latin);
+    font-size: 0.82rem;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-motto {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+  }
+
+  /* 主视觉：一张钉在时间里的手记 */
+
+  .hero-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .art-frame {
+    position: relative;
+    width: min(100%, 26.5rem);
+    height: clamp(25rem, 35vw, 31rem);
+  }
+
+  .art-frame-line {
+    position: absolute;
+    inset: 11% -2% 2% 12%;
+    z-index: 0;
+    border: 1px solid var(--line-strong);
+    pointer-events: none;
+  }
+
+  .art-sun {
+    position: absolute;
+    top: 0.6%;
+    right: 1%;
+    z-index: 1;
+    width: clamp(9rem, 14.5vw, 12.6rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 37% 31%, #cb6148 0%, #b64730 48%, #9c3525 100%);
+    box-shadow: inset -1.25rem -0.9rem 2.4rem rgba(76, 18, 8, 0.24), 0 1.4rem 3rem -1.6rem rgba(128, 39, 23, 0.42);
+    opacity: 0.92;
+  }
+
+  .art-glyph {
+    position: absolute;
+    right: -8%;
+    bottom: 4%;
+    z-index: 1;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(15rem, 25vw, 23rem);
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.055;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .art-note {
+    position: absolute;
+    top: 23%;
+    left: 3%;
+    z-index: 3;
+    width: min(73%, 16.8rem);
+    padding: clamp(1.6rem, 2.7vw, 2.15rem) clamp(1.45rem, 2.4vw, 1.85rem) clamp(1.5rem, 2.4vw, 1.9rem);
+    border: 1px solid rgba(63, 48, 27, 0.24);
+    background: linear-gradient(160deg, #fdf8ed 0%, #f8f1e2 64%, #f3ead8 100%);
+    box-shadow: 0 2rem 3.6rem -1.5rem rgba(54, 35, 15, 0.36), 0 0.2rem 0 rgba(63, 48, 27, 0.08);
+    color: #272119;
+    transform: rotate(-4deg);
+    transition: transform 0.5s var(--ease);
+  }
+
+  .art-frame:hover .art-note {
+    transform: rotate(-2.6deg) translateY(-4px);
+  }
+
+  .art-note::before {
+    content: "";
+    position: absolute;
+    top: -0.72rem;
+    left: 50%;
+    width: 5.1rem;
+    height: 1.5rem;
+    background: rgba(203, 186, 151, 0.65);
+    box-shadow: 0 1px 2px rgba(75, 55, 25, 0.1);
+    transform: translateX(-50%) rotate(2.4deg);
+  }
+
+  .note-label {
+    display: block;
+    color: #9b3524;
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    line-height: 1.6;
+  }
+
+  .art-note p {
+    margin: 0.8rem 0 1.35rem;
+    color: #262019;
+    font-family: var(--font-hand);
+    font-size: clamp(1.62rem, 2.35vw, 2.05rem);
+    letter-spacing: 0.06em;
+    line-height: 1.55;
+  }
+
+  .note-date {
+    color: #66513a;
+    font-family: var(--font-sans);
+    font-size: 0.67rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    line-height: 1.6;
+  }
+
+  .note-seal {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.15rem;
+    width: 2.35rem;
+    height: 2.35rem;
+    font-size: 1.15rem;
+    background: #ad3929;
+    color: #fff6e7;
+    box-shadow: inset 0 0 0 2px rgba(255, 247, 232, 0.22);
+    transform: rotate(3deg);
+  }
+
+  .art-sweep {
+    position: absolute;
+    bottom: 1%;
+    left: -4%;
+    z-index: 2;
+    width: 66%;
+    color: var(--muted);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .art-vertical {
+    position: absolute;
+    top: 7%;
+    right: -0.6rem;
+    z-index: 2;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 0.66rem;
+    letter-spacing: 0.32em;
+    line-height: 1.8;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+  }
+
+  /* ----------------------------------------------------------------------
+     卷首 · 置顶
+     ---------------------------------------------------------------------- */
+
+  .featured-section {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .featured-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(17rem, 0.7fr);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 2.4rem 4.8rem -3.8rem var(--shadow);
+  }
+
+  .featured-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 2;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent) 0 15%, var(--line) 15% 100%);
+  }
+
+  .featured-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: clamp(2rem, 4.4vw, 3.55rem) clamp(1.5rem, 4vw, 3.4rem) clamp(1.9rem, 4vw, 3rem);
+  }
+
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.7rem;
+    color: var(--faint);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    line-height: 1.8;
+  }
+
+  .featured-meta time {
+    color: var(--muted);
+    font-family: var(--font-latin);
+    font-size: 0.86rem;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  .meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.75;
+  }
+
+  .featured-title {
+    margin: 1.05rem 0 1.05rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 1.2rem + 1.8vw, 2.95rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.42;
+    text-wrap: balance;
+  }
+
+  .featured-title a {
+    padding-bottom: 0.04em;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s ease, background-size 0.5s var(--ease);
+  }
+
+  .featured-title a:hover {
+    background-size: 100% 1px;
+    color: var(--accent-deep);
+  }
+
+  .featured-desc {
+    max-width: 35rem;
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    line-height: 2.05;
+    text-wrap: pretty;
+  }
+
+  .read-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: clamp(1.5rem, 3vw, 2.1rem);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .read-arrow {
+    display: grid;
+    place-items: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    letter-spacing: 0;
+    transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.35s var(--ease);
+  }
+
+  .read-link:hover {
+    color: var(--accent-deep);
+  }
+
+  .read-link:hover .read-arrow {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff8ee;
+    transform: translateX(4px);
+  }
+
+  .featured-aside {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.65rem;
+    min-width: 0;
+    padding: clamp(2rem, 4vw, 3.15rem) clamp(1.5rem, 3vw, 2.6rem);
+    border-left: 1px solid var(--line);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .aside-label {
+    position: relative;
+    z-index: 1;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .featured-aside blockquote {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.24rem, 1.02rem + 0.55vw, 1.52rem);
+    font-weight: 600;
+    letter-spacing: 0.035em;
+    line-height: 1.95;
+  }
+
+  .featured-aside blockquote::before {
+    content: "“";
+    display: block;
+    height: 0.65em;
+    margin-bottom: 0.15em;
+    color: var(--accent);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3em;
+    font-weight: 400;
+    line-height: 1;
+    opacity: 0.5;
+  }
+
+  .aside-tags {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .aside-glyph {
+    position: absolute;
+    right: -0.05em;
+    bottom: -0.24em;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 11rem;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.035;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ----------------------------------------------------------------------
+     最近写下
+     ---------------------------------------------------------------------- */
+
+  .recent {
+    margin-top: clamp(4.2rem, 8vw, 6.8rem);
+  }
+
+  .essay-list {
+    border-bottom: 1px solid transparent;
+  }
+
+  /* ----------------------------------------------------------------------
+     写在页边
+     ---------------------------------------------------------------------- */
+
+  .interlude {
+    position: relative;
+    margin-top: clamp(4.8rem, 9vw, 7.8rem);
+    padding-block: clamp(4rem, 8vw, 6.8rem);
+    overflow: hidden;
+    background: var(--contrast-bg);
+    color: var(--contrast-fg);
+  }
+
+  .interlude::before {
+    content: "文";
+    position: absolute;
+    right: 3%;
+    bottom: -0.26em;
+    color: var(--contrast-fg);
+    font-family: var(--font-serif);
+    font-size: clamp(15rem, 27vw, 25rem);
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.035;
+    pointer-events: none;
+  }
+
+  .interlude::after {
+    content: "";
+    position: absolute;
+    top: -8rem;
+    left: 8%;
+    width: 23rem;
+    height: 23rem;
+    border: 1px solid rgba(225, 123, 97, 0.16);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .interlude-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 57rem;
+    text-align: center;
+  }
+
+  .interlude-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: #d49a83;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    line-height: 1.6;
+  }
+
+  .interlude-label::before,
+  .interlude-label::after {
+    content: "";
+    width: 1.7rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .interlude blockquote {
+    margin: 1.85rem 0 1.35rem;
+    color: var(--contrast-fg);
+    font-family: var(--font-serif);
+    font-size: clamp(1.52rem, 0.95rem + 2.2vw, 2.55rem);
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    line-height: 1.82;
+  }
+
+  .interlude-by {
+    margin: 0;
+    color: var(--contrast-muted);
+    font-size: 0.74rem;
+    letter-spacing: 0.2em;
+    line-height: 1.8;
+  }
+
+  /* ----------------------------------------------------------------------
+     关于这片角落
+     ---------------------------------------------------------------------- */
+
+  .about-teaser {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.4rem, 5vw, 5rem);
+    margin-top: clamp(4.6rem, 9vw, 7.2rem);
+    padding-top: clamp(2.6rem, 5vw, 3.9rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .teaser-heading h2 {
+    margin: 1.35rem 0 2rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 1.28rem + 1.25vw, 2.55rem);
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    line-height: 1.58;
+  }
+
+  .teaser-body {
+    padding-top: 0.35rem;
+  }
+
+  .teaser-body p {
+    margin: 0 0 1.3rem;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    letter-spacing: 0.025em;
+    line-height: 2.1;
+  }
+
+  .teaser-body p:first-child {
+    color: var(--ink-soft);
+    font-size: 1.08rem;
+  }
+
+  .teaser-sign {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.85rem;
+    margin-top: 2rem;
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 1.22rem;
+    letter-spacing: 0.05em;
+    line-height: 1.6;
+  }
+
+  .teaser-sign-line {
+    width: 2.2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .teaser-sign-note {
+    color: var(--faint);
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ----------------------------------------------------------------------
+     响应式
+     ---------------------------------------------------------------------- */
+
+  @media (max-width: 1160px) {
+    .about-teaser {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding-top: 3.3rem;
+      padding-bottom: 3rem;
+    }
+
+    .hero-copy {
+      max-width: 45rem;
+    }
+
+    .hero-art {
+      margin-top: 0.8rem;
+    }
+
+    .art-frame {
+      width: min(88%, 24rem);
+      height: 27rem;
+    }
+
+    .art-glyph {
+      font-size: 20rem;
+    }
+
+    .featured-card {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-aside {
+      gap: 1.3rem;
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+
+    .featured-aside blockquote {
+      max-width: 34rem;
+    }
+
+  }
+
+  @media (max-width: 640px) {
+    .hero-grid {
+      padding-top: 2.8rem;
+      padding-bottom: 2.4rem;
+    }
+
+    .hero-title {
+      margin-top: 1.25rem;
+      font-size: clamp(2.72rem, 12.4vw, 3.4rem);
+      line-height: 1.27;
+    }
+
+    .hero-lead {
+      font-size: 0.93rem;
+      line-height: 2;
+    }
+
+    .hero-actions {
+      gap: 1rem 1.35rem;
+      margin-top: 1.75rem;
+    }
+
+    .hero-art {
+      margin-top: 0.4rem;
+    }
+
+    .art-frame {
+      width: min(86vw, 20.5rem);
+      height: 21.5rem;
+    }
+
+    .art-glyph {
+      right: -8%;
+      bottom: 1%;
+      font-size: 16rem;
+    }
+
+    .art-sun {
+      width: 8.4rem;
+    }
+
+    .art-note {
+      top: 21%;
+      left: 2%;
+      width: 72%;
+      padding: 1.35rem 1.25rem 1.25rem;
+    }
+
+    .art-note p {
+      margin: 0.55rem 0 0.85rem;
+      font-size: 1.5rem;
+    }
+
+    .note-seal {
+      right: 0.95rem;
+      bottom: 0.85rem;
+      width: 1.95rem;
+      height: 1.95rem;
+      font-size: 0.95rem;
+    }
+
+    .art-vertical {
+      display: none;
+    }
+
+    .art-frame-line {
+      inset: 10% 0 2% 10%;
+    }
+
+    .hero-foot {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-top: 0.95rem;
+    }
+
+    .hero-facts {
+      gap: 0.25rem 1.1rem;
+    }
+
+    .hero-motto {
+      font-size: 0.72rem;
+    }
+
+    .featured-card {
+      box-shadow: 0 1.8rem 3.4rem -3rem var(--shadow);
+    }
+
+    .featured-meta {
+      font-size: 0.67rem;
+    }
+
+    .featured-title {
+      font-size: 1.72rem;
+      line-height: 1.5;
+    }
+
+    .featured-desc {
+      font-size: 0.95rem;
+      line-height: 2;
+    }
+
+    .featured-aside {
+      padding-top: 1.7rem;
+      padding-bottom: 1.8rem;
+    }
+
+    .featured-aside blockquote {
+      font-size: 1.16rem;
+    }
+
+    .featured-aside blockquote::before {
+      font-size: 2.5em;
+    }
+
+    .interlude {
+      padding-block: 3.7rem;
+    }
+
+    .interlude blockquote {
+      margin-top: 1.45rem;
+      font-size: clamp(1.14rem, 4.9vw, 1.38rem);
+      line-height: 1.9;
+      letter-spacing: 0.04em;
+    }
+
+    .interlude-by {
+      font-size: 0.68rem;
+    }
+
+    .about-teaser {
+      padding-top: 2.3rem;
+    }
+
+    .teaser-heading h2 {
+      margin: 1.1rem 0 1.5rem;
+      font-size: clamp(1.38rem, 6.2vw, 1.58rem);
+    }
+
+    .teaser-body p {
+      font-size: 0.98rem;
+      line-height: 2;
+    }
+
+    .teaser-body p:first-child {
+      font-size: 1.02rem;
+    }
+  }
+</style>

@@ -1,0 +1,255 @@
+<div align="center">
+  <img src="docs/preview.png" alt="代子风 · 个人随笔：纸页与朱印风格的首页" width="100%" />
+</div>
+
+<h1 align="center">代子风 · 个人随笔</h1>
+
+<p align="center"><em>把一些想法，留在时间里。</em></p>
+
+<p align="center">一个纸页与朱印风格的个人随笔博客。<br />不追热点，不为流量写作，只安静地记录一些关于生活、阅读与思考的片段。</p>
+
+---
+
+## 这是什么
+
+这是一套可以直接使用的**个人随笔博客**，与技术文档博客区分开来：
+
+- 文章是你自己的思考与感受，写在本地 Markdown 文件里，不依赖任何内容平台；
+- 推送到 GitHub 后，由 GitHub Actions 自动构建并发布到 GitHub Pages；
+- 没有数据库、服务器、评论系统、统计脚本或第三方字体 CDN，所有页面都是预渲染的静态 HTML；
+- 想搬走时，带走整个文件夹即可；想换主题时，改一个 CSS 文件即可。
+
+它和你的技术博客可以同时存在：技术博客继续放在 `vectordai2000.github.io`，这个随笔博客部署在独立仓库（推荐仓库名 `essays`），地址是 `https://vectordai2000.github.io/essays/`，两边互不打扰。
+
+## 已经具备的细节
+
+- **纸页与朱印的编辑手记风格**：宋体标题、朱砂色点缀、淡墨大字、手写便笺、纸纹与留白。
+- **深色模式**：跟随系统偏好，也可以手动切换；会记住你的选择。
+- **为长文阅读而设计**：约 740px 的阅读栏宽、舒展的行高、首字下沉、章节自动编号、自动目录、顶部阅读进度条。
+- **文章之间可以自然漫步**：上一篇 / 下一篇、按年份归档、按主题浏览。
+- **RSS 全文输出**：`/rss.xml`，订阅者无需打开网站也能读到完整文章。
+- **完整的站点配套**：站点地图 `sitemap.xml`、`robots.txt`、Open Graph 分享卡片、favicon、主屏幕图标、Web App Manifest、自定义 404 页。
+- **写作友好**：新增文章只需一个 Markdown 文件；`draft: true` 的草稿只在本地预览中出现，不会带上线。
+- **部署省心**：自动识别 GitHub Pages 的仓库子路径，自动修正站内链接、资源路径、RSS 与站点地图。
+- **无障碍与响应式**：通过 axe 的 WCAG 2A / 2AA 自动检查；在 320px–1440px 宽度下无横向溢出；尊重系统的“减少动态效果”设置。
+
+## 快速开始
+
+需要 **Node.js 22.12 或更高版本**。仓库已包含 `package-lock.json`，依赖版本固定。
+
+```bash
+npm install
+npm run dev
+```
+
+打开终端提示的地址（默认是 `http://localhost:4321/`）即可预览。
+
+```bash
+npm run build     # 构建静态站点到 dist/
+npm run preview   # 本地预览构建结果
+npm run check     # Astro 类型检查与内容 schema 检查
+```
+
+## 开始写作
+
+### 新建一篇随笔
+
+```bash
+npm run new -- "散步时想到的事" "on-walking"
+```
+
+第一个参数是标题，第二个参数是文章地址使用的英文 slug（建议小写字母、数字和连字符）。slug 也可以省略，默认会生成 `essay-日期`。
+
+命令会在 `content/essays/` 下创建一篇带 `draft: true` 的草稿。写完后：
+
+1. 补全 `description` 与 `tags`；
+2. 运行 `npm run dev` 在本地预览草稿；
+3. 把 `draft: true` 改成 `draft: false`；
+4. 提交并推送到 GitHub。
+
+也可以不用命令，直接在 `content/essays/` 里新建一个 `.md` 文件，照下面填好开头：
+
+```markdown
+---
+title: "散步时想到的事"
+description: "一句会显示在文章列表、分享卡片和 RSS 里的摘要。"
+date: 2026-12-27
+tags: ["生活", "思考"]
+quote: "如果这篇被置顶，这句话会显示在首页的摘句里。"
+featured: false
+draft: false
+---
+
+正文第一段。文章第一段会自动做首字下沉。
+
+## 第一个小标题
+
+正文……
+```
+
+### Frontmatter 字段
+
+| 字段 | 必填 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `title` | 是 | — | 文章标题 |
+| `description` | 是 | — | 摘要，220 字以内；用于列表、分享卡片、RSS 和页面描述 |
+| `date` | 是 | — | 写作日期，格式 `YYYY-MM-DD`，决定排序与归档年份 |
+| `tags` | 否 | `[]` | 主题标签，如 `["写作", "思考"]`；请勿包含 `/` |
+| `quote` | 否 | — | 一句话摘句；文章被置顶时会显示在首页右侧 |
+| `featured` | 否 | `false` | 设为 `true` 会在首页“从这里开始”中置顶；没有时为最新一篇 |
+| `draft` | 否 | `false` | `true` 时只在 `npm run dev` 中出现，生产构建不会生成该页面 |
+| `updated` | 否 | — | 修订日期，格式 `YYYY-MM-DD`；填写后文章页与元信息会显示 |
+
+几个约定：
+
+- **文件名就是网址**：`content/essays/on-walking.md` 对应 `/essays/on-walking/`。请使用英文或拼音文件名，发布后尽量不要改名；如果确实要改名，记得给旧地址保留跳转。
+- 日期、排序、标签、阅读时长、目录、上下篇都是构建时自动生成的，不需要手动维护列表或索引。
+- `##` 二级标题和 `###` 三级标题会自动进入文章右侧目录，并给二级标题编号。
+- Markdown 里的站内根路径链接（如 `/archive/`）和图片（如 `/images/photo.jpg`）在部署到子路径时会自动补全前缀，不需要手写 `/essays/`。
+
+### 修改“关于”页与站点信息
+
+| 想改什么 | 去哪里改 |
+| --- | --- |
+| 关于页正文 | `content/pages/about.md` |
+| 站名、副标题、简介、页脚、GitHub 链接、首页文案 | `src/config.ts` |
+| 颜色、字体、间距、正文排版 | `src/styles/global.css` 顶部的设计变量和对应规则 |
+| 首页头图便笺/手记文案 | `src/config.ts` 中的 `note` |
+| 分享卡片与主屏幕图标 | `scripts/generate-images.mjs`，改完运行 `npm run images` |
+| 归档、主题页样式 | `src/pages/archive.astro`、`src/pages/tags/[tag].astro` |
+
+> `description`、`tags`、是否置顶这些“结构信息”放在 Frontmatter；正文全部是普通的 Markdown。文章列表、归档、主题页、RSS、站点地图都由这些内容自动生成。
+
+### 插入图片
+
+把图片放到 `public/images/`，在 Markdown 中这样引用：
+
+```markdown
+![一张傍晚的云](/images/evening-cloud.jpg)
+```
+
+`alt` 文本请写清楚，方便屏幕阅读器理解图片。图片建议先压缩到合理尺寸再提交，避免仓库越来越大。
+
+## 部署到 GitHub Pages
+
+这个项目已经配置好自动部署工作流：`.github/workflows/deploy.yml`。每次 `main` 或 `master` 分支收到推送，都会自动执行 `npm ci`、构建并发布到 GitHub Pages。
+
+### 第一次发布
+
+**方式一：用 GitHub Desktop（最省事）**
+
+1. 打开 GitHub Desktop，选择 **File → Add Local Repository**，选中本文件夹。
+2. 点击 **Publish repository**，仓库名填 `essays`，取消勾选 **Keep this code private**，然后发布。
+3. 在浏览器打开新仓库：**Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
+4. 打开 **Actions** 标签页，确认 `Deploy to GitHub Pages` 运行成功。如果第一次运行在 `Configure Pages` 一步失败（因为当时还没启用 Pages），启用 Pages 后点击 **Re-run all jobs** 即可。
+
+成功后地址是：
+
+```text
+https://vectordai2000.github.io/essays/
+```
+
+**方式二：在 GitHub 建好空仓库后用命令行推送**
+
+1. 在 GitHub 新建一个公开的空仓库，例如 `essays`（不要勾选自动生成 README、.gitignore 或 License）。
+2. 进入该仓库的 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
+3. 在本文件夹执行：
+
+```bash
+git remote add origin https://github.com/vectordai2000/essays.git
+git push -u origin main
+```
+
+如果你把仓库起成了别的名字，或 GitHub 用户名不是 `vectordai2000`，把上面的地址和 `README`/配置里的相关信息换成你自己的即可。工作流会根据实际仓库名自动计算发布路径：普通仓库发布在 `/<仓库名>/`，而名为 `<用户名>.github.io` 的仓库发布在根路径 `/`。
+
+> 以后每次更新文章，只需要提交并推送。GitHub Desktop 用户可以填好 Summary 后点 **Commit to main → Push origin**；命令行用户执行 `git add . && git commit -m "新随笔：标题" && git push`。通常一两分钟后就能看到新版本。
+
+### 发布后检查
+
+- 首页：`https://vectordai2000.github.io/essays/`
+- RSS：`https://vectordai2000.github.io/essays/rss.xml`
+- 站点地图：`https://vectordai2000.github.io/essays/sitemap.xml`
+- RSS 地址也可以在“关于”页点击“复制订阅地址”获得。
+
+### 常见问题
+
+| 现象 | 原因与处理 |
+| --- | --- |
+| Actions 在 `Configure Pages` 报错，提示没有启用 Pages | 到仓库 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**，然后到 Actions 里 **Re-run all jobs**。免费账户需要公开仓库才能使用 Pages。 |
+| 推送后 Actions 没有运行 | 确认推送到的是 `main` 或 `master` 分支；到 **Actions** 确认工作流没有被禁用；GitHub Pages 的来源应为 **GitHub Actions**。 |
+| 草稿在线上看不到 | 检查 Frontmatter 里是否仍是 `draft: true`，或 `date` 是否写成了未来日期导致排序不符合预期（目前不会隐藏未来日期的文章）。 |
+| 子路径部署后样式或链接失效 | 不要在本地手动设置错误的 `BASE_PATH`。仓库没有自定义域名时，不需要配置任何变量，工作流会自动识别。 |
+| 标签链接 404 | 标签里避免使用 `/`、`?`、`#` 等会改变 URL 结构的字符。用中文标签是可以的，浏览器会自动编码。 |
+| 图片不显示 | 把图片放进 `public/images/`，Markdown 中使用 `/images/文件名`；确认大小写完全一致。 |
+| 本地 `npm run build` 失败 | 先运行 `npm run check` 查看具体字段或语法问题；确认 Node.js 版本至少为 22.12。 |
+
+### 绑定自定义域名（可选）
+
+如果你以后想用例如 `essays.example.com`：
+
+1. 在 `public/` 下新建名为 `CNAME` 的文件，内容只有一行域名：`essays.example.com`；
+2. 按 GitHub 的提示在域名服务商处添加 DNS 记录（通常为指向 `<用户名>.github.io` 的 CNAME 记录）；
+3. 到仓库 **Settings → Pages** 填写 Custom domain，并建议开启 **Enforce HTTPS**；
+4. 到 **Settings → Secrets and variables → Actions → Variables** 新增两个仓库变量：
+   - `SITE_URL` = `https://essays.example.com`
+   - `BASE_PATH` = `/`
+5. 提交并推送，等待新的一次部署完成。
+
+工作流默认按 GitHub 仓库地址计算 `SITE_URL` 与 `BASE_PATH`；只有绑定自定义域名时，才需要通过上面两个变量覆盖。
+
+本地模拟普通仓库子路径构建（可选）：
+
+```powershell
+$env:GITHUB_REPOSITORY = "vectordai2000/essays"
+npm run build
+npm run preview
+```
+
+```bash
+# macOS / Linux / Git Bash
+GITHUB_REPOSITORY=vectordai2000/essays npm run build
+npm run preview
+```
+
+## 项目结构
+
+```text
+.
+├─ content/
+│  ├─ essays/                 # 随笔：一篇一个 Markdown 文件
+│  └─ pages/about.md          # 关于页
+├─ docs/preview.png           # README 预览图
+├─ public/                    # favicon、OG 图、apple-touch-icon、.nojekyll
+├─ scripts/
+│  ├─ new-post.mjs            # npm run new
+│  └─ generate-images.mjs     # npm run images
+├─ src/
+│  ├─ components/             # 页眉、页脚、文章列表行
+│  ├─ layouts/BaseLayout.astro
+│  ├─ lib/                    # 部署路径、日期、排序、阅读时长、标签
+│  ├─ pages/                  # 首页、文章页、归档、主题页、关于、404
+│  │                          # 以及 rss.xml、sitemap.xml、robots.txt、manifest
+│  ├─ styles/global.css       # 设计变量、公共样式、正文排版
+│  ├─ config.ts               # 站点名称与文案
+│  └─ content.config.ts       # Frontmatter 校验规则
+├─ .github/workflows/deploy.yml
+├─ astro.config.mjs           # Astro 配置、子路径适配、Markdown 链接处理
+├─ package.json
+└─ README.md
+```
+
+构建产物在 `dist/`，不需要提交；`.gitignore` 已经把 `node_modules/`、`dist/`、`.astro/` 排除在外。
+
+## 一些设计上的选择
+
+- **为什么是 Astro**：它把页面预渲染成纯 HTML/CSS，默认不向浏览器发送多余的 JavaScript 框架；Markdown 内容、组件化页面和静态部署可以兼得。
+- **为什么文章放在本地 Markdown**：平台可能改规则、限流或关停，但文件不会。你的文字以最普通的文本形式保存在自己的仓库里，随时可以迁移。
+- **为什么没有评论区**：不是反对交流，而是不想让每一篇文字都背着“等待回应”的期待。想联系时，RSS 和 GitHub 已经足够。
+- **为什么没有统计脚本**：不收集读者数据，不加载第三方代码，页面因此更轻，也更安静。
+- **字体策略**：使用系统自带的宋体/黑体/楷体与本地回退，不依赖 Google Fonts 或其他外部字体服务。不同系统上的字形会略有差异，但离线、快速、可控。
+
+## 授权与内容说明
+
+这个仓库里的代码可以自由修改、扩展和自用。示例随笔仅作为开篇模板，你可以保留、改写或删除；正式发布前，请把 `src/config.ts`、`content/pages/about.md` 以及社交链接中的个人信息换成你真实想公开的内容。
+
+愿这片角落足够安静，也足够长久。

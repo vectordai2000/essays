@@ -1,0 +1,456 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config';
+import { getSlug } from '../lib/posts';
+import { withBase } from '../lib/site';
+
+const pages = await getCollection('pages');
+const entry = pages.find((page) => getSlug(page) === 'about');
+if (!entry) throw new Error('找不到 content/pages/about.md，请检查「关于」页面内容文件。');
+const { Content } = await render(entry);
+
+const siteURL = Astro.site ?? new URL('https://vectordai2000.github.io');
+const feedUrl = new URL(withBase('/rss.xml'), siteURL).href;
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description} active="about">
+  <article class="about-page">
+    <header class="about-header container">
+      <p class="eyebrow reveal" style="--order: 0">About · 关于</p>
+      <div class="about-heading">
+        <h1 class="about-title reveal" style="--order: 1">{entry.data.title}</h1>
+        {entry.data.description && <p class="about-lede reveal" style="--order: 2">{entry.data.description}</p>}
+      </div>
+    </header>
+
+    <div class="about-layout container">
+      <aside class="about-card reveal" style="--order: 3" aria-label="关于作者">
+        <div class="card-head">
+          <span class="seal card-seal" aria-hidden="true">{siteConfig.seal}</span>
+          <span class="card-edition">个人手记 · 自留地</span>
+        </div>
+        <p class="card-name">{siteConfig.author}</p>
+        <p class="card-role">{siteConfig.subtitle} · 写作者</p>
+        <dl class="card-facts">
+          <div>
+            <dt>坐标</dt>
+            <dd>互联网的一角</dd>
+          </div>
+          <div>
+            <dt>始于</dt>
+            <dd>{siteConfig.since} 年</dd>
+          </div>
+          <div>
+            <dt>状态</dt>
+            <dd><span class="status-dot" aria-hidden="true"></span>安静写作中</dd>
+          </div>
+        </dl>
+        <p class="card-quote">“{siteConfig.note.lines[0]}<br />{siteConfig.note.lines[1]}”</p>
+      </aside>
+
+      <div class="prose about-prose">
+        <Content />
+      </div>
+    </div>
+
+    <section class="subscribe container" aria-labelledby="subscribe-title">
+      <div class="subscribe-copy">
+        <p class="eyebrow">Subscribe · 订阅</p>
+        <h2 id="subscribe-title">把更新，放进你的阅读器。</h2>
+        <p>
+          RSS 没有算法，也没有推送打扰。你只需要一个喜欢的阅读器，把订阅地址加进去；有新文章时，它会安静地出现。
+        </p>
+      </div>
+      <div class="subscribe-actions">
+        <div>
+          <a class="button" href={withBase('/rss.xml')}>
+            订阅 RSS
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h15M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+        </div>
+        <a class="rss-address" href={withBase('/rss.xml')}>{feedUrl}</a>
+        <div class="copy-row">
+          <button class="copy-button" type="button" data-copy-feed={feedUrl}>复制订阅地址</button>
+          <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-feed]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  let timer: number | undefined;
+
+  button?.addEventListener('click', async () => {
+    const text = button.dataset.copyFeed ?? '';
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {}
+    if (status) {
+      status.textContent = ok ? '已复制，去粘贴到你的 RSS 阅读器吧。' : '当前浏览器不支持自动复制，请手动复制上方地址。';
+      status.classList.toggle('is-error', !ok);
+    }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      if (status) status.textContent = '';
+    }, 3500);
+  });
+</script>
+
+<style>
+  .about-page {
+    padding-top: clamp(3.2rem, 6.6vw, 5.6rem);
+  }
+
+  .about-header {
+    width: min(calc(100% - clamp(2.7rem, 11vw, 12rem)), 54rem);
+    margin-inline: auto;
+  }
+
+  .about-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-top: 1.45rem;
+  }
+
+  .about-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(2.8rem, 1.65rem + 4.3vw, 4.9rem);
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1.3;
+  }
+
+  .about-lede {
+    margin: 0;
+    padding-bottom: 0.85rem;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    line-height: 1.9;
+  }
+
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, var(--measure));
+    justify-content: center;
+    gap: clamp(2.2rem, 5vw, 4.5rem);
+    align-items: start;
+    margin-top: clamp(2.8rem, 5.2vw, 4.2rem);
+  }
+
+  .about-prose {
+    min-width: 0;
+    padding-top: 0.3rem;
+  }
+
+  .about-card {
+    position: sticky;
+    top: 2.2rem;
+    padding: 1.65rem 1.6rem 1.7rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 2rem 4.2rem -3.5rem var(--shadow);
+    overflow: hidden;
+  }
+
+  .about-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent) 0 34%, var(--line) 34% 100%);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .card-seal {
+    width: 2.65rem;
+    height: 2.65rem;
+    font-size: 1.35rem;
+  }
+
+  .card-edition {
+    color: var(--faint);
+    font-size: 0.64rem;
+    letter-spacing: 0.18em;
+    line-height: 1.6;
+    text-align: right;
+  }
+
+  .card-name {
+    margin: 1.3rem 0 0.2rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.95rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+  }
+
+  .card-role {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+  }
+
+  .card-facts {
+    display: grid;
+    gap: 0.55rem;
+    margin: 1.4rem 0 1.45rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .card-facts div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+
+  .card-facts dt {
+    color: var(--faint);
+    letter-spacing: 0.14em;
+  }
+
+  .card-facts dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .card-quote {
+    margin: 0;
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--accent);
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    letter-spacing: 0.025em;
+    line-height: 1.95;
+  }
+
+  .subscribe {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    margin-top: clamp(4rem, 8vw, 6rem);
+    padding: clamp(2rem, 4.5vw, 3.6rem);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .subscribe::before {
+    content: "信";
+    position: absolute;
+    right: 1.5%;
+    bottom: -0.3em;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 15rem;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.03;
+    pointer-events: none;
+  }
+
+  .subscribe-copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .subscribe-copy h2 {
+    margin: 1.1rem 0 1rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 1.25rem + 1.15vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  .subscribe-copy > p:last-child {
+    max-width: 29rem;
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    letter-spacing: 0.025em;
+    line-height: 2;
+  }
+
+  .subscribe-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .rss-address {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px dashed var(--line-strong);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.01em;
+    line-height: 1.7;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .rss-address:hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+  }
+
+  .copy-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.85rem;
+    min-height: 1.5rem;
+  }
+
+  .copy-button {
+    padding-bottom: 0.12rem;
+    border-bottom: 1px solid currentColor;
+    color: var(--accent-deep);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    transition: color 0.25s ease;
+  }
+
+  .copy-button:hover {
+    color: var(--accent);
+  }
+
+  .copy-status {
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+  }
+
+  .copy-status.is-error {
+    color: var(--accent-deep);
+  }
+
+  @media (max-width: 980px) {
+    .about-layout {
+      grid-template-columns: minmax(0, var(--measure));
+      gap: 2.6rem;
+    }
+
+    .about-card {
+      position: relative;
+      top: auto;
+      width: min(100%, 23rem);
+    }
+
+    .subscribe {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about-page {
+      padding-top: 2.8rem;
+    }
+
+    .about-header {
+      width: calc(100% - 2.7rem);
+    }
+
+    .about-heading {
+      margin-top: 1.15rem;
+    }
+
+    .about-title {
+      font-size: clamp(2.35rem, 11vw, 3.1rem);
+      line-height: 1.35;
+    }
+
+    .about-lede {
+      padding-bottom: 0;
+      font-size: 0.9rem;
+    }
+
+    .about-layout {
+      width: calc(100% - 2.7rem);
+      margin-top: 2.2rem;
+      gap: 2.2rem;
+    }
+
+    .about-card {
+      padding: 1.45rem 1.35rem 1.5rem;
+    }
+
+    .card-name {
+      font-size: 1.72rem;
+    }
+
+    .subscribe {
+      margin-top: 3.4rem;
+      padding: 1.8rem 1.35rem 1.9rem;
+    }
+
+    .subscribe-copy h2 {
+      margin-top: 0.9rem;
+      font-size: 1.48rem;
+    }
+
+    .rss-address {
+      font-size: 0.68rem;
+    }
+  }
+</style>

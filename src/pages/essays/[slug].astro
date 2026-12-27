@@ -1,0 +1,528 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/site';
+import {
+  formatLongDate,
+  formatISODate,
+  getEssays,
+  getReadingStats,
+  getSlug,
+  type Essay,
+} from '../../lib/posts';
+
+interface Props {
+  essay: Essay;
+}
+
+export async function getStaticPaths() {
+  const essays = await getEssays();
+  return essays.map((essay) => ({
+    params: { slug: getSlug(essay) },
+    props: { essay },
+  }));
+}
+
+const { essay } = Astro.props;
+const { Content, headings } = await render(essay);
+const essays = await getEssays();
+const index = essays.findIndex((item) => item.id === essay.id);
+const newer = index > 0 ? essays[index - 1] : undefined;
+const older = index >= 0 && index < essays.length - 1 ? essays[index + 1] : undefined;
+
+const stats = getReadingStats(essay);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const publishedISO = formatISODate(essay.data.date);
+const publishedDateTime = new Date(essay.data.date).toISOString();
+const updatedDateTime = essay.data.updated ? new Date(essay.data.updated).toISOString() : undefined;
+---
+
+<BaseLayout
+  title={essay.data.title}
+  description={essay.data.description}
+  active="essay"
+  ogType="article"
+  publishedTime={publishedDateTime}
+  modifiedTime={updatedDateTime}
+  readingProgress={true}
+>
+  <article class="essay-page">
+    <header class="article-header container">
+      <a class="back-link" href={withBase('/')}>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6"></path>
+        </svg>
+        回到随笔
+      </a>
+
+      <div class="article-kicker">
+        {
+          essay.data.tags.map((tag) => (
+            <a class="tag-pill" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>{tag}</a>
+          ))
+        }
+        {essay.data.draft && <span class="draft-badge">草稿 · 仅本地预览</span>}
+      </div>
+
+      <h1 class="article-title">{essay.data.title}</h1>
+      <p class="article-lede">{essay.data.description}</p>
+
+      <div class="article-meta">
+        <span class="meta-item">
+          <span class="meta-label">写于</span>
+          <time datetime={publishedISO}>{formatLongDate(essay.data.date)}</time>
+        </span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span class="meta-item">约 {stats.words.toLocaleString('zh-CN')} 字</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span class="meta-item">约 {stats.minutes} 分钟阅读</span>
+        {
+          essay.data.updated && (
+            <>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <span class="meta-item">修订于 {formatLongDate(essay.data.updated)}</span>
+            </>
+          )
+        }
+      </div>
+    </header>
+
+    <div class:list={['article-layout', 'container', { 'has-toc': toc.length > 0 }]}>
+      <div class="article-main" data-article-body>
+        <div class="article-ornament" aria-hidden="true">
+          <span></span><i></i><span></span>
+        </div>
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="article-end">
+          <span class="article-end-mark" aria-hidden="true">
+            <span></span>完<span></span>
+          </span>
+          <div class="article-end-tags">
+            {essay.data.tags.map((tag) => <a class="tag-pill" href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>#{tag}</a>)}
+          </div>
+        </footer>
+      </div>
+
+      {
+        toc.length > 0 && (
+          <aside class="article-toc" aria-label="文章目录">
+            <p class="toc-title">目录</p>
+            <nav>
+              <ol>
+                {toc.map((heading) => (
+                  <li class:list={['toc-item', `toc-depth-${heading.depth}`]}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      (newer || older) && (
+        <nav class="article-nav container" aria-label="继续阅读">
+          {newer && (
+            <a class="post-nav-card" href={withBase(`/essays/${getSlug(newer)}/`)}>
+              <span class="post-nav-label">
+                <span aria-hidden="true">←</span> 更新的一篇
+              </span>
+              <span class="post-nav-title">{newer.data.title}</span>
+            </a>
+          )}
+          {older && (
+            <a class="post-nav-card post-nav-card--next" href={withBase(`/essays/${getSlug(older)}/`)}>
+              <span class="post-nav-label">
+                更早的一篇 <span aria-hidden="true">→</span>
+              </span>
+              <span class="post-nav-title">{older.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .essay-page {
+    padding-top: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .article-header {
+    width: min(calc(100% - clamp(2.7rem, 11vw, 12rem)), 54rem);
+    margin-inline: auto;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .back-link svg {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .back-link:hover {
+    color: var(--accent-deep);
+  }
+
+  .back-link:hover svg {
+    transform: translateX(-4px);
+  }
+
+  .article-kicker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .draft-badge {
+    padding: 0.18rem 0.55rem;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    color: var(--accent-deep);
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+
+  .article-title {
+    margin: 1.3rem 0 1.15rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(2.15rem, 1.2rem + 2.9vw, 3.35rem);
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1.38;
+    text-wrap: balance;
+  }
+
+  .article-lede {
+    max-width: 43rem;
+    margin: 0 0 1.75rem;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 0.94rem + 0.25vw, 1.12rem);
+    letter-spacing: 0.025em;
+    line-height: 2;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.7rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    line-height: 1.8;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .meta-label {
+    color: var(--faint);
+  }
+
+  .article-meta time {
+    color: var(--muted);
+    font-family: var(--font-latin);
+    font-size: 0.86rem;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+
+  .meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.72;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure));
+    justify-content: center;
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    margin-top: clamp(2.6rem, 5vw, 4.2rem);
+  }
+
+  .article-layout.has-toc {
+    grid-template-columns: minmax(0, var(--measure)) 11rem;
+  }
+
+  .article-main {
+    min-width: 0;
+  }
+
+  .article-ornament {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: clamp(1.8rem, 3.4vw, 2.5rem);
+  }
+
+  .article-ornament span {
+    width: 3.3rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .article-ornament i {
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .article-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.35rem;
+    margin-top: clamp(3.2rem, 6vw, 4.4rem);
+    padding-top: clamp(1.8rem, 3vw, 2.4rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .article-end-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--faint);
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    line-height: 1.6;
+  }
+
+  .article-end-mark > span {
+    width: 1.6rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .article-end-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .article-toc {
+    position: sticky;
+    top: 2.2rem;
+    align-self: start;
+    padding: 0.15rem 0 0.4rem 1.2rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .toc-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.85rem;
+    color: var(--faint);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    line-height: 1.6;
+  }
+
+  .toc-title::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .article-toc ol {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-toc a {
+    display: block;
+    color: var(--muted);
+    font-size: 0.77rem;
+    letter-spacing: 0.025em;
+    line-height: 1.75;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .article-toc a:hover {
+    color: var(--accent-deep);
+  }
+
+  .toc-depth-3 {
+    padding-left: 0.8rem;
+  }
+
+  .toc-depth-3 a {
+    color: var(--faint);
+    font-size: 0.73rem;
+  }
+
+  .article-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    width: min(calc(100% - clamp(2.7rem, 11vw, 12rem)), 54rem);
+    margin: clamp(4rem, 7vw, 5.5rem) auto 0;
+  }
+
+  .post-nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    padding: 1.5rem 1.65rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.3s ease, transform 0.35s var(--ease), box-shadow 0.3s ease;
+  }
+
+  .post-nav-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 1.6rem 3rem -2.4rem var(--shadow);
+    transform: translateY(-3px);
+  }
+
+  .post-nav-card--next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .post-nav-card:only-child {
+    grid-column: 2;
+  }
+
+  .post-nav-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--faint);
+    font-size: 0.67rem;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    transition: color 0.25s ease;
+  }
+
+  .post-nav-card:hover .post-nav-label {
+    color: var(--accent-deep);
+  }
+
+  .post-nav-title {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.08rem, 1rem + 0.35vw, 1.26rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+    text-wrap: balance;
+    transition: color 0.25s ease;
+  }
+
+  .post-nav-card:hover .post-nav-title {
+    color: var(--accent-deep);
+  }
+
+  @media (max-width: 1080px) {
+    .article-layout.has-toc {
+      grid-template-columns: minmax(0, var(--measure));
+    }
+
+    .article-toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .article-header {
+      width: calc(100% - 2.7rem);
+    }
+
+    .back-link {
+      margin-bottom: 1.8rem;
+    }
+
+    .article-title {
+      margin: 1.05rem 0 0.95rem;
+      font-size: clamp(1.95rem, 9.2vw, 2.55rem);
+      line-height: 1.44;
+    }
+
+    .article-lede {
+      margin-bottom: 1.4rem;
+      font-size: 0.96rem;
+      line-height: 1.95;
+    }
+
+    .article-meta {
+      gap: 0.3rem 0.55rem;
+      padding-top: 0.95rem;
+      font-size: 0.67rem;
+    }
+
+    .article-layout {
+      width: calc(100% - 2.7rem);
+      margin-top: 2.2rem;
+    }
+
+    .article-ornament {
+      margin-bottom: 1.7rem;
+    }
+
+    .article-end {
+      margin-top: 3rem;
+    }
+
+    .article-nav {
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+      width: calc(100% - 2.7rem);
+      margin-top: 3.2rem;
+    }
+
+    .post-nav-card {
+      padding: 1.25rem 1.3rem;
+    }
+
+    .post-nav-card--next {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .post-nav-card:only-child {
+      grid-column: auto;
+    }
+  }
+</style>

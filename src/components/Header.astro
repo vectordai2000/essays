@@ -1,0 +1,82 @@
+---
+import { siteConfig } from '../config';
+import { withBase } from '../lib/site';
+
+export type NavKey = 'home' | 'archive' | 'about' | 'essay' | 'tag' | 'none';
+
+interface Props {
+  active?: NavKey;
+}
+
+const { active = 'none' } = Astro.props;
+const isHome = active === 'home' || active === 'essay';
+const isArchive = active === 'archive' || active === 'tag';
+const isAbout = active === 'about';
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')}>
+      <span class="seal" aria-hidden="true">{siteConfig.seal}</span>
+      <span class="brand-text">
+        <span class="brand-name">{siteConfig.title}</span>
+        <span class="brand-sub">{siteConfig.subtitle}</span>
+      </span>
+      <span class="sr-only">返回首页</span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      <a
+        class:list={['nav-link', { 'is-active': isHome }]}
+        href={withBase('/')}
+        aria-current={isHome ? 'page' : undefined}
+      >
+        <span class="nav-no" aria-hidden="true">01</span>随笔
+      </a>
+      <a
+        class:list={['nav-link', { 'is-active': isArchive }]}
+        href={withBase('/archive/')}
+        aria-current={isArchive ? 'page' : undefined}
+      >
+        <span class="nav-no" aria-hidden="true">02</span>归档
+      </a>
+      <a
+        class:list={['nav-link', { 'is-active': isAbout }]}
+        href={withBase('/about/')}
+        aria-current={isAbout ? 'page' : undefined}
+      >
+        <span class="nav-no" aria-hidden="true">03</span>关于
+      </a>
+    </nav>
+
+    <div class="header-tools">
+      <a
+        class="icon-button"
+        href={withBase('/rss.xml')}
+        aria-label="订阅 RSS"
+        title="订阅 RSS"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 11.5a7.5 7.5 0 0 1 7.5 7.5"></path>
+          <path d="M5 5a14 14 0 0 1 14 14"></path>
+          <circle cx="5.4" cy="18.6" r="1.15" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </a>
+      <button
+        class="icon-button theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="切换深浅色主题"
+        title="切换深浅色主题"
+      >
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8 8.5 8.5 0 1 0 20.2 14.2Z"></path>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>

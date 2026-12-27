@@ -1,0 +1,406 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchiveRow from '../components/ArchiveRow.astro';
+import { withBase } from '../lib/site';
+import { getEssays, getReadingStats, getTags, getYearGroups } from '../lib/posts';
+
+const essays = await getEssays();
+const groups = getYearGroups(essays);
+const tags = getTags(essays);
+const totalMinutes = essays.reduce((sum, essay) => sum + getReadingStats(essay).minutes, 0);
+---
+
+<BaseLayout title="归档" description="代子风个人随笔的全部归档，按年份与主题整理。">
+  <header class="page-header container">
+    <p class="eyebrow reveal" style="--order: 0">Archive · 归档</p>
+    <h1 class="page-title reveal" style="--order: 1">
+      所有写下的，<br /><span class="title-accent">都在这里。</span>
+    </h1>
+    <div class="page-header-foot reveal" style="--order: 2">
+      <p class="page-lede">
+        时间把日子带走，文字替我们留下一点什么。这里按年份收好每一篇随笔，也按主题留了几扇小门。
+      </p>
+      <div class="page-stats" aria-label="归档统计">
+        <div>
+          <strong>{String(essays.length).padStart(2, '0')}</strong>
+          <span>篇随笔</span>
+        </div>
+        <div>
+          <strong>{String(tags.length).padStart(2, '0')}</strong>
+          <span>个主题</span>
+        </div>
+        <div>
+          <strong>{totalMinutes}</strong>
+          <span>分钟阅读</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {
+    tags.length > 0 && (
+      <section class="topics container" aria-labelledby="topics-title">
+        <div class="topics-head">
+          <h2 id="topics-title">按主题看看</h2>
+          <span class="topics-line" aria-hidden="true"></span>
+          <span class="topics-note">Topics</span>
+        </div>
+        <div class="topics-list">
+          {tags.map((tag) => (
+            <a class="topic-link" href={withBase(`/tags/${encodeURIComponent(tag.name)}/`)}>
+              {tag.name}
+              <span class="topic-count">{String(tag.count).padStart(2, '0')}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <div class="archive container">
+    {
+      groups.map((group) => (
+        <section class="year-group" aria-labelledby={`year-${group.year}`}>
+          <header class="year-head">
+            <h2 id={`year-${group.year}`}>{group.year}</h2>
+            <span class="year-count">{group.essays.length} 篇</span>
+            <span class="year-line" aria-hidden="true"></span>
+            <span class="year-note">Year in words</span>
+          </header>
+          <div class="year-list">
+            {group.essays.map((essay) => (
+              <ArchiveRow essay={essay} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    {
+      essays.length === 0 && (
+        <div class="archive-empty">
+          <p>这里还很安静，第一篇随笔正在路上。</p>
+        </div>
+      )
+    }
+  </div>
+
+  {
+    essays.length > 0 && (
+      <div class="archive-outro container">
+        <span class="seal" aria-hidden="true">風</span>
+        <p>文字还在继续，日子也是。</p>
+        <div class="outro-links">
+          <a class="text-link" href={withBase('/')}>回到首页 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href={withBase('/rss.xml')}>订阅更新 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-header {
+    padding-top: clamp(3.2rem, 6.6vw, 5.6rem);
+  }
+
+  .page-title {
+    margin: 1.5rem 0 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 1.45rem + 4.6vw, 5rem);
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1.3;
+  }
+
+  .title-accent {
+    color: var(--accent);
+  }
+
+  .page-header-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.7rem 3rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 1.45rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .page-lede {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    letter-spacing: 0.025em;
+    line-height: 2.05;
+  }
+
+  .page-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem clamp(1.5rem, 3vw, 2.6rem);
+    padding-bottom: 0.25rem;
+  }
+
+  .page-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .page-stats strong {
+    color: var(--ink);
+    font-family: var(--font-latin);
+    font-size: 1.65rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .page-stats span {
+    color: var(--faint);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+  }
+
+  .topics {
+    margin-top: clamp(2.8rem, 5vw, 4rem);
+    padding-top: clamp(1.6rem, 3vw, 2.2rem);
+    padding-bottom: clamp(1.6rem, 3vw, 2.2rem);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topics-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .topics-head h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+  }
+
+  .topics-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .topics-note {
+    color: var(--faint);
+    font-family: var(--font-latin);
+    font-size: 0.74rem;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  .topics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .topic-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.38rem 0.82rem 0.38rem 0.92rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 0.28s ease, background-color 0.28s ease, border-color 0.28s ease, transform 0.28s var(--ease);
+  }
+
+  .topic-count {
+    color: var(--accent);
+    font-family: var(--font-latin);
+    font-size: 0.76rem;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    transition: color 0.28s ease;
+  }
+
+  .topic-link:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff8ee;
+    transform: translateY(-2px);
+  }
+
+  .topic-link:hover .topic-count {
+    color: #fff8ee;
+  }
+
+  .archive {
+    padding-top: 0.5rem;
+  }
+
+  .year-group {
+    margin-top: clamp(2.7rem, 5vw, 4rem);
+  }
+
+  .year-head {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .year-head h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-latin);
+    font-size: clamp(3rem, 2rem + 4vw, 4.7rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .year-count {
+    padding-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+  }
+
+  .year-line {
+    flex: 1;
+    height: 1px;
+    margin-top: 0.35rem;
+    background: var(--line);
+  }
+
+  .year-note {
+    padding-top: 0.35rem;
+    color: var(--faint);
+    font-family: var(--font-latin);
+    font-size: 0.72rem;
+    font-style: italic;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .year-list {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .archive-empty {
+    padding-block: 4rem;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    text-align: center;
+  }
+
+  .archive-outro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: clamp(4rem, 8vw, 6rem);
+    text-align: center;
+  }
+
+  .archive-outro p {
+    margin: 0.25rem 0 0.4rem;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    line-height: 1.9;
+  }
+
+  .outro-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem 1.6rem;
+  }
+
+  @media (max-width: 640px) {
+    .page-header {
+      padding-top: 2.8rem;
+    }
+
+    .page-title {
+      margin-top: 1.15rem;
+      font-size: clamp(2.35rem, 11vw, 3.05rem);
+      line-height: 1.35;
+    }
+
+    .page-header-foot {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 1.4rem;
+      margin-top: 1.9rem;
+      padding-top: 1.2rem;
+    }
+
+    .page-lede {
+      font-size: 0.94rem;
+      line-height: 1.95;
+    }
+
+    .page-stats {
+      gap: 1rem 1.65rem;
+    }
+
+    .page-stats strong {
+      font-size: 1.42rem;
+    }
+
+    .topics {
+      margin-top: 2.2rem;
+      padding-top: 1.4rem;
+      padding-bottom: 1.4rem;
+    }
+
+    .topic-link {
+      padding: 0.32rem 0.72rem 0.32rem 0.82rem;
+      font-size: 0.78rem;
+    }
+
+    .year-head {
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
+    }
+
+    .year-head h2 {
+      font-size: 3rem;
+    }
+
+    .year-line {
+      flex: 1 1 2rem;
+    }
+
+    .year-note {
+      display: none;
+    }
+
+    .archive {
+      padding-top: 0;
+    }
+
+    .year-group {
+      margin-top: 2.4rem;
+    }
+  }
+</style>
