@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="docs/preview.png" alt="代子风 · 个人随笔：纸页与朱印风格的首页" width="100%" />
+  <img src="docs/preview.png" alt="Vector · 个人随笔：纸页与朱印风格的首页" width="100%" />
 </div>
 
-<h1 align="center">代子风 · 个人随笔</h1>
+<h1 align="center">Vector · 个人随笔</h1>
 
 <p align="center"><em>把一些想法，留在时间里。</em></p>
 

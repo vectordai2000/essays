@@ -2,11 +2,11 @@
  * 站点基本信息。改这里，全站的标题、简介和页脚会一起更新。
  */
 export const siteConfig = {
-  title: '代子风',
+  title: 'Vector',
   subtitle: '个人随笔',
   description:
-    '代子风的个人随笔博客。这里不追热点，也不为流量写作，只安静地记录一些关于生活、阅读与思考的片段。',
-  author: '代子风',
+    'Vector 的个人随笔博客。这里不追热点，也不为流量写作，只安静地记录一些关于生活、阅读与思考的片段。',
+  author: 'Vector',
   seal: '風',
   language: 'zh-CN',
   locale: 'zh_CN',
@@ -21,7 +21,7 @@ export const siteConfig = {
   contact: {
     accessKey: '0d7a23dc-1399-47d8-9181-6d9610b4c271',
     subject: '【个人随笔】读者来信',
-    fromName: '代子风 · 个人随笔',
+    fromName: 'Vector · 个人随笔',
   },
   hero: {
     eyebrow: '个人随笔 · 自留地',

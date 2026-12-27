@@ -75,7 +75,7 @@ const socialCard = `
     <rect width="60" height="60" rx="6" fill="#ad3526"/>
     <rect x="4.5" y="4.5" width="51" height="51" rx="4" fill="none" stroke="#fbf4e5" stroke-opacity=".48" stroke-width="1.4"/>
     <text x="30" y="44" text-anchor="middle" font-family="${serif}" font-size="37" font-weight="700" fill="#fbf4e5">風</text>
-    <text x="80" y="29" font-family="${serif}" font-size="31" font-weight="700" letter-spacing="4" fill="#1d1b17">代子风</text>
+    <text x="80" y="29" font-family="${serif}" font-size="31" font-weight="700" letter-spacing="2" fill="#1d1b17">Vector</text>
     <text x="81" y="55" font-family="${sans}" font-size="14" letter-spacing="5" fill="#746b5d">个人随笔 · 自留地</text>
   </g>
 

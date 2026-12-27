@@ -23,7 +23,7 @@ const essays = allEssays.filter((essay) => essay.data.tags.includes(tag));
 const otherTags = getTags(allEssays).filter((item) => item.name !== tag).slice(0, 8);
 ---
 
-<BaseLayout title={`主题 · ${tag}`} description={`代子风个人随笔中关于「${tag}」的文章，共 ${essays.length} 篇。`} active="tag">
+<BaseLayout title={`主题 · ${tag}`} description={`Vector 个人随笔中关于「${tag}」的文章，共 ${essays.length} 篇。`} active="tag">
   <header class="tag-header container">
     <a class="back-link" href={withBase('/archive/')}>
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
