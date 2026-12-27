@@ -140,6 +140,8 @@ draft: false
 
 这个项目已经配置好自动部署工作流：`.github/workflows/deploy.yml`。每次 `main` 或 `master` 分支收到推送，都会自动执行 `npm ci`、构建并发布到 GitHub Pages。
 
+> **当前状态**：本目录已经初始化为本地 Git 仓库，并关联到公开仓库 [`vectordai2000/essays`](https://github.com/vectordai2000/essays)；站点已经上线。日常写作只需提交并推送到 `main`。下面的“第一次发布”步骤保留给重建、迁移或换账号时参考。
+
 ### 第一次发布
 
 **方式一：用 GitHub Desktop（最省事）**
